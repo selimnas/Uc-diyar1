@@ -5,21 +5,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Zip'i aç
-        run: unzip -o uc-diyar-github-apk.zip -d project
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - name: Java kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: APK yap
+      - name: Zip'i aç ve APK yap
         run: |
-          APP_DIR=$(find project -name "gradlew" -exec dirname {} \; | head -n 1)
-          cd "$APP_DIR"
+          unzip -o uc-diyar-github-apk.zip -d project
+          cd project/uc-diyar-apk
+          npm install
+          npx cap add android || true
+          npx cap sync android
+          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: APK'yı kaydet
         uses: actions/upload-artifact@v4
         with:
           name: uc-diyar-apk
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: "project/uc-diyar-apk/android/app/build/outputs/apk/debug/*.apk"
