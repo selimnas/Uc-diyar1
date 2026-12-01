@@ -1,0 +1,28 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip'i aç
+        run: |
+          unzip -o uc-diyar-github-apk.zip -d project
+          ls -R project | head -n 100
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: APK yap
+        run: |
+          APP_DIR=$(find project -name "gradlew" -exec dirname {} \; | head -n 1)
+          echo "Proje bulundu: $APP_DIR"
+          cd "$APP_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: APK'yı kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: uc-diyar-apk
+          path: "**/build/outputs/apk/debug/*.apk"
